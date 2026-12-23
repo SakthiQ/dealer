@@ -35,7 +35,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const fallback: Record<number, string> = {
       401: 'Sign in as reviewer at the backend URL and try again.',
       409: 'This review changed. Refresh and try again.',
-      413: 'Choose a PDF smaller than 10 MB.',
+      413: 'Choose a PDF of 4 MB or less.',
       422: 'Check the submitted document or form values.',
     };
     throw new Error(validationMessage(body?.detail) || fallback[response.status] || 'Request failed (' + response.status + ').');

@@ -48,6 +48,9 @@ async def lifespan(app: FastAPI):
 app = FastAPI(dependencies=[Depends(authenticate)], openapi_url=None, lifespan=lifespan)
 
 
+# Vercel Functions reject request bodies over 4.5 MB before they reach the app.
+MAX_PDF_BYTES = 4 * 1024 * 1024
+
 routes = APIRouter()
 routes.include_router(router)
 
@@ -69,8 +72,8 @@ async def submit(request: Request):
         raise HTTPException(415)
     data = bytearray()
     async for segment in request.stream():
-        if len(data) + len(segment) > 10 * 1024 * 1024:
-            raise HTTPException(413)
+        if len(data) + len(segment) > MAX_PDF_BYTES:
+            raise HTTPException(413, "Choose a PDF of 4 MB or less.")
         data.extend(segment)
     if not data.startswith(b"%PDF-"):
         raise HTTPException(422)

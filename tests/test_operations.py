@@ -299,3 +299,19 @@ def test_vercel_api_prefix_and_permissions(db_path):
         client.auth = ("viewer", "observer")
         assert client.get(f"/api/reviews/{job}/events").status_code == 200
         assert client.get(f"/api/reviews/{job}").status_code == 403
+
+
+def test_upload_limit(db_path):
+    from fastapi.testclient import TestClient
+
+    from backend.api import MAX_PDF_BYTES, app
+
+    largest = b"%PDF-".ljust(MAX_PDF_BYTES, b"0")
+    headers = {"content-type": "application/pdf"}
+    with TestClient(app) as client:
+        client.auth = ("reviewer", "fixture")
+        assert client.post("/api/reviews", content=largest, headers=headers).status_code == 202
+        response = client.post("/api/reviews", content=largest + b"0", headers=headers)
+        assert response.status_code == 413
+        assert response.json()["detail"] == "Choose a PDF of 4 MB or less."
+        assert len(client.get("/api/reviews").json()) == 1
