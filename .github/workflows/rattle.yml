@@ -7,7 +7,7 @@ jobs:
     runs-on: [self-hosted, linux, x64, dealer-rattle]
     timeout-minutes: 540
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA-256 repositories
         with:
           persist-credentials: false
       - name: Bootstrap the pinned compiler and run proof-enabled tests

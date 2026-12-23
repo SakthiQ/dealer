@@ -1,6 +1,6 @@
 # Dealer Agent | Start or resume work
 
-**Resume at steps 3 and 6** — Address the remaining citation and judgment errors before repeating live validation. Preserve the paused reviews. See the handoff below.
+**Resume at CI validation** - Check the SHA-256 checkout fix on GitHub Actions. Preserve the paused Northwind report for the reviewer.
 
 Use this guide for sequencing. Use **Issues** for defect status, **Runs** for execution evidence and **Reviews** for human decisions. The [original register](WORK_REGISTER.md) is historical. [Operations](OPERATIONS.md) covers installation, access and recovery.
 
@@ -159,3 +159,10 @@ Times sum successful calls including repeated calls. They exclude downtime and i
 Qwen Northwind 39d4163de018427e914e3559dd567c11 differed on CR-02, CR-04, CR-05 and CR-12. Qwen Harborpoint a17b528cedbb4225b9a31b7cae2f395c referred CR-09 and CR-12 unexpectedly. Next, address Northwind CR-10 and validate the revised CR-02 on a new full Gemma review. Preserve the paused reports.
 
 **Step 10** — [CR-01 proof draft](../verification/rattle/README.md) added. Rust matched 10,010 exact rational comparisons. The 32 generated Rattle tests and AnTT proof are unexecuted. WSL returned E_ACCESSDENIED.
+
+
+## Northwind verification on 23 December 2026
+
+Fresh Gemma 4 E4B run `a8e314bff07140baa0465a4780e8d041` matched 12/12 expected decisions on one attempt with no agent errors. CR-02 evaluated both 3.50 and 3.25. CR-10 cited the section 9.1 introductory words and item (h). CR-08 failed as expected. BUG-009 and BUG-013 are verified. The report remains paused for human review. The 20 successful model calls took 992.25 seconds in total. This is one sample run.
+
+The original GitHub workflow failed during checkout. The replacement uses checkout v7.0.1 in both workflows. Confirm hosted validation before deployment. Rattle proof execution still requires a Linux runner.
