@@ -16,7 +16,7 @@ No Vercel URL bindings are needed. The browser calls relative URLs. The API and 
 - Set REVIEW_PASSWORD and optionally VIEW_PASSWORD in the server environment. Signing up does not grant either role.
 - Set NEON_AUTH_BASE_URL or VITE_NEON_AUTH_URL to the public branch Auth URL at build time. Add the exact application origins to the Neon Auth trusted domains. Without a URL, the registration page displays an unavailable message. The CLI's local environment pull does not set Vercel project variables.
 - The worker needs a reachable provider. For Gemini set DEAL_PROVIDER=gemini, GEMINI_MODEL and GEMINI_API_KEY. Confirm authorization to send documents to the provider before enabling it. Local workstation Ollama on loopback is inaccessible from hosted instances.
-- The proposed worker count is zero in Mumbai. Confirm the region against the database location and approve running costs before changing it to one. Until then submitted jobs stay queued. Container-local checkpoints do not survive replacement. Reviews, events and reports persist in PostgreSQL.
+- The worker count is zero in Singapore (sin1), the same region as the Neon database (aws-ap-southeast-1). Set the project function region to Singapore too. Approve running costs before changing the count to one. Until then submitted jobs stay queued. Container-local checkpoints do not survive replacement. Reviews, events and reports persist in PostgreSQL.
 - Ensure deploy/init.sql and policies are included in the Python deployment. Keep credentials and review artifacts out of the repository. Do not use a production database for development smoke checks.
 
 ## Validation
