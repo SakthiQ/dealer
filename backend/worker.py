@@ -73,6 +73,9 @@ def process_one(expected_id=None):
 
 
 def main():
+    # The session advisory lock must stay on one PostgreSQL connection.
+    if os.getenv("DATABASE_URL_UNPOOLED"):
+        os.environ["DATABASE_URL"] = os.environ["DATABASE_URL_UNPOOLED"]
     initialize_schema()
     while True:
         if not process_one():

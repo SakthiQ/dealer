@@ -15,15 +15,20 @@ COPY engine engine
 RUN maturin build --locked --release --manifest-path engine/Cargo.toml -i python -o /wheels
 COPY pyproject.toml uv.lock deploy/operations-requirements.txt ./
 RUN uv sync --frozen --no-install-project --no-dev && uv pip install /wheels/*.whl -r operations-requirements.txt
-FROM python:3.14-slim-bookworm
+FROM python:3.14-slim-bookworm AS runtime
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY backend backend
 COPY agents agents
 COPY policies policies
-COPY --from=frontend-build /frontend/dist frontend/dist
 COPY deploy/init.sql deploy/init.sql
 ENV PATH=/app/.venv/bin:$PATH PYTHONPATH=/app
 RUN mkdir /app/checkpoints && chown 10001 /app/checkpoints
 USER 10001
+FROM runtime AS worker
+ENV DEAL_CHECKPOINT_DIR=/app/checkpoints
+CMD ["python","-m","backend.worker"]
+
+FROM runtime AS api
+COPY --from=frontend-build /frontend/dist frontend/dist
 CMD ["uvicorn","backend.api:app","--host","0.0.0.0","--port","8000"]

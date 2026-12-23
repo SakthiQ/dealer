@@ -29,7 +29,7 @@ function validationMessage(detail: unknown): string | undefined {
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch('/reviews' + path, { ...options, credentials: 'same-origin' });
+  const response = await fetch('/api/reviews' + path, { ...options, credentials: 'same-origin' });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const fallback: Record<number, string> = {

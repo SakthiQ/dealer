@@ -274,3 +274,28 @@ assert worker.process_one()
         row["state"] == "REUSED" and row["stage"] == "extract.G1"
         for row in read_events(tmp_path / key.replace("-", "") / "events.jsonl")
     )
+
+def test_vercel_api_prefix_and_permissions(db_path):
+    from fastapi.testclient import TestClient
+
+    from backend.api import app
+
+    with TestClient(app) as client:
+        assert client.get("/api/operations").status_code == 401
+        client.auth = ("viewer", "observer")
+        issue = client.get("/api/operations").json()["issues"][0]
+        assert client.get(f"/api/issues/{issue['id']}").status_code == 200
+        assert client.get("/api/reviews").status_code == 403
+        assert client.post("/api/issues", json={}).status_code == 403
+        client.auth = ("reviewer", "fixture")
+        response = client.post(
+            "/api/reviews", content=b"%PDF-test", headers={"content-type": "application/pdf"}
+        )
+        assert response.status_code == 202
+        job = response.json()["id"]
+        assert client.get("/api/reviews").json()[0]["id"] == job
+        assert client.get(f"/api/reviews/{job}").json()["status"] == "queued"
+        assert client.get("/reviews").json() == client.get("/api/reviews").json()
+        client.auth = ("viewer", "observer")
+        assert client.get(f"/api/reviews/{job}/events").status_code == 200
+        assert client.get(f"/api/reviews/{job}").status_code == 403

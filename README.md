@@ -1,5 +1,7 @@
 # Dealer Agent
 
+[Vercel deployment and routing](docs/VERCEL.md)
+
 [CR-01 Rattle and AnTT verification experiment](verification/rattle/README.md) — proof draft pending Linux validation.
 
 [Start or resume work](docs/CONTINUE.md) | [Operations](docs/OPERATIONS.md) | [Original work register](docs/WORK_REGISTER.md) | [Execution plan](docs/EXECUTION_PLAN.md)
