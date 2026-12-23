@@ -1,0 +1,23 @@
+// CR-01. x is permitted exposure and y is actual exposure on the same scale.
+#[total]
+pub fn decide(x: u64, y: u64) -> u8
+    ensures { result ≡ specs.decision x y }
+{
+    if x < y { 0 } else { 1 }
+}
+
+// Domain is deliberately narrower than the Rust u128 intermediate.
+#[total]
+pub fn within(loan: u64, collateral: u64, num: u64, den: u64) -> u8
+    requires { 0 < collateral }
+    requires { 0 < den }
+    requires { num ≤ den }
+    requires { loan * den < 18446744073709551616 }
+    requires { collateral * num < 18446744073709551616 }
+    ensures { result ≡ specs.decision (collateral * num) (loan * den) }
+{
+    decide(collateral * num, loan * den)
+}
+
+#[cfg(test)]
+mod vectors;

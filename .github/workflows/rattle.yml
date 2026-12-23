@@ -1,0 +1,36 @@
+name: Rattle CR-01
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: [self-hosted, linux, x64, dealer-rattle]
+    timeout-minutes: 540
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Bootstrap the pinned compiler and run proof-enabled tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee "$RUNNER_TEMP/rattle.log") 2>&1
+          grep -qw avx2 /proc/cpuinfo
+          awk '/MemTotal/ {exit ($2 < 31000000)}' /proc/meminfo
+          for tool in gcc git rustup bazel uv; do command -v "$tool"; done
+          mkdir -p .cache
+          git clone --no-checkout https://github.com/anthropics/rattle.git .cache/rattle
+          git -C .cache/rattle checkout --detach 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          git -C .cache/rattle rev-parse HEAD
+          (cd .cache/rattle/antt && rustup target add x86_64-unknown-linux-musl)
+          (cd .cache/rattle/rattle && ./bootstrap.sh)
+          uv venv --python 3.14 .cache/verification-env
+          uv pip install --python .cache/verification-env/bin/python ./engine
+          .cache/verification-env/bin/python verification/rattle/check.py --prove
+      - name: Retain proof diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rattle-log
+          path: ${{ runner.temp }}/rattle.log
+          if-no-files-found: error

@@ -1,0 +1,282 @@
+.ops {
+  font:
+    15px/1.55 system-ui,
+    sans-serif;
+  color: #202020;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.ops button,
+.ops input,
+.ops select,
+.ops textarea {
+  border: 1px solid #bbb;
+  border-radius: 5px;
+  padding: 9px 14px;
+  background: white;
+  color: #222;
+  font: inherit;
+  max-width: 100%;
+}
+.ops button:hover,
+.ops button[aria-pressed="true"] {
+  background: #eee;
+  color: #111;
+}
+.ops :focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+.ops.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px max(4%, calc((100% - 1120px) / 2));
+  border-bottom: 1px solid #ccc;
+  flex-wrap: wrap;
+}
+.ops.top b {
+  font-size: 23px;
+  letter-spacing: -1px;
+  margin-right: 32px;
+}
+.ops.top button {
+  border: 0;
+  font-weight: 550;
+}
+.ops.top button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px #111;
+  border-radius: 0;
+}
+.ops.page {
+  max-width: 1200px;
+  margin: auto;
+  padding: 18px 40px 80px;
+}
+.ops .line,
+.ops .tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ops .stamp,
+.ops small {
+  color: #555;
+  font-size: 13px;
+}
+.ops .stamp button {
+  margin-left: 10px;
+  padding: 4px 9px;
+}
+.ops h1 {
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.2;
+  letter-spacing: -1px;
+  margin: 28px 0;
+}
+.ops .solid,
+.ops .solid:hover {
+  background: #171717;
+  color: #fff;
+  font-weight: 600;
+  border-color: #171717;
+}
+.ops .numbers,
+.ops .formcols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.ops .numbers div {
+  border-top: 2px solid #222;
+  padding: 10px 0;
+}
+.ops .numbers strong {
+  display: block;
+  font-size: 30px;
+}
+.ops .tools {
+  margin: 18px 0;
+}
+.ops .tools input {
+  flex: 1;
+  min-width: min(250px, 100%);
+}
+.ops .issue {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2fr 0.65fr 1.12fr 1.8fr;
+  gap: 18px;
+  width: 100%;
+  text-align: left;
+  padding: 16px 12px;
+  border: 0;
+  border-bottom: 1px solid #ddd;
+  border-radius: 0;
+}
+.ops .issue small,
+.ops .issue b {
+  display: block;
+}
+.ops .headings,
+.ops .caps,
+.ops th {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 12px;
+  background: #f3f3f3;
+  font-weight: 650;
+  padding: 10px 12px;
+}
+.ops .mono {
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+}
+.ops details,
+.ops section {
+  margin-top: 24px;
+  border-top: 1px solid #bbb;
+  padding: 16px 0;
+}
+.ops summary {
+  display: list-item;
+  cursor: pointer;
+}
+.ops .sheet {
+  max-width: 870px;
+  margin: 18px auto;
+}
+.ops .sheet dl div {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  border-top: 1px solid #ddd;
+  padding: 14px 0;
+}
+.ops dt {
+  font-weight: 650;
+}
+.ops dd {
+  white-space: pre-wrap;
+  margin: 0;
+}
+.ops label {
+  display: block;
+  text-transform: capitalize;
+  margin: 12px 0;
+  font-weight: 600;
+}
+.ops label > * {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.ops textarea {
+  min-height: 82px;
+}
+.ops .scroll {
+  overflow: auto;
+}
+.ops table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.ops td {
+  padding: 10px;
+  border-bottom: 1px solid #ccc;
+  white-space: nowrap;
+}
+.ops [role="alert"] {
+  border-left: 4px solid;
+  padding: 10px;
+  background: #eee;
+}
+body {
+  background: white;
+}
+.workspace {
+  filter: grayscale(1);
+}
+@media (max-width: 760px) {
+  .ops.page {
+    padding: 14px 16px 60px;
+  }
+  .ops.top {
+    gap: 2px;
+    padding: 10px;
+  }
+  .ops.top b {
+    width: 100%;
+    padding-left: 8px;
+  }
+  .ops.top button {
+    padding: 8px;
+  }
+  .ops .numbers,
+  .ops .formcols {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ops .issue {
+    grid-template-columns: 1fr 2fr;
+    gap: 8px;
+    padding: 16px 0;
+  }
+  .ops .issue span:first-child,
+  .ops .issue span:last-child {
+    grid-column: 1/-1;
+  }
+  .ops .headings {
+    display: none;
+  }
+  .ops .sheet dl div {
+    display: block;
+  }
+  .ops .stamp {
+    font-size: 12px;
+  }
+}
+
+.ops .tools select {
+  width: auto;
+}
+.ops .tools input {
+  width: auto;
+}
+.ops input:not([type="file"], [type="checkbox"]),
+.ops textarea,
+.ops select {
+  border-color: #b7b7b7;
+  background: #fff;
+  color: #222;
+}
+.ops .item span:last-child {
+  font-size: 14px;
+}
+.ops .issue.item {
+  padding-block: 13px;
+}
+.ops .sheet label {
+  text-transform: none;
+}
+.ops .sheet label::first-letter {
+  text-transform: uppercase;
+}
+.ops .sheet label:has([required])::before {
+  content: "Required ";
+  color: #555;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ops .sheet label:has([required])::before {
+  display: block;
+}
+@media (max-width: 760px) {
+  .ops .tools select {
+    width: 100%;
+  }
+}

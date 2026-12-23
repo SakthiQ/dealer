@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: dealer
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - dealer-data:/var/lib/postgresql/data
+      - ./deploy/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "dealer"]
+      interval: 3s
+      retries: 20
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    restart: on-failure
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://dealer:${DB_PASSWORD}@db/dealer
+      VIEW_PASSWORD: ${VIEW_PASSWORD:-}
+      REVIEW_PASSWORD: ${REVIEW_PASSWORD:?Set REVIEW_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+  worker:
+    volumes:
+      - checkpoints:/app/checkpoints
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    restart: on-failure
+    command: ["python","-m","backend.worker"]
+    environment:
+      DATABASE_URL: postgresql://dealer:${DB_PASSWORD}@db/dealer
+      DEAL_CHECKPOINT_DIR: /app/checkpoints
+      DEAL_PROVIDER: ${DEAL_PROVIDER:-gemini}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:e4b}
+      OLLAMA_BASE_URL: ${OLLAMA_DOCKER_URL:-http://host.docker.internal:11435}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  dealer-data:
+  checkpoints:

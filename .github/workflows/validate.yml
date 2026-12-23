@@ -1,0 +1,43 @@
+name: Validate Dealer
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install locked Python environment and native engine
+        run: |
+          python -m pip install uv==0.11.19
+          uv sync --frozen --no-install-project
+          uv pip install -r deploy/operations-requirements.txt ./engine
+          .venv/bin/python -c "import dealer_engine, fastapi, psycopg"
+      - name: Run offline tests and native parity checks
+        run: |
+          .venv/bin/ruff check agents backend tests scripts/benchmark_reviews.py scripts/supervise_benchmark.py verification/rattle/check.py
+          .venv/bin/python -m pytest -ra
+          .venv/bin/python verification/rattle/check.py
+      - name: Build Compose stack and check API, dashboard, worker and PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DB_PASSWORD="$(openssl rand -hex 24)"
+          export REVIEW_PASSWORD="$(openssl rand -hex 24)"
+          export COMPOSE_PROJECT_NAME="dealer_ci_${GITHUB_RUN_ID}"
+          trap 'docker compose down --volumes' EXIT
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 180
+          base=http://127.0.0.1:8000
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 -u "reviewer:$REVIEW_PASSWORD" "$base/" >/dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/reviews")" = 401
+          curl -fsS -u "reviewer:$REVIEW_PASSWORD" "$base/operations" | python -c 'import sys,json; assert len(json.load(sys.stdin)["issues"]) == 8'
+          docker compose exec -T worker python -c 'import dealer_engine; from backend.database import initialize_schema; initialize_schema(); assert dealer_engine.ltv_within_limit(75,100,3,4)'
+          docker compose exec -T db pg_dump -U dealer -Fc dealer > "$RUNNER_TEMP/dealer.dump"
+          docker compose exec -T db createdb -U dealer restored
+          docker compose exec -T db pg_restore --exit-on-error -U dealer -d restored < "$RUNNER_TEMP/dealer.dump"
+          test "$(docker compose exec -T db psql -U dealer -d restored -Atc 'SELECT count(*) FROM issues')" = 8

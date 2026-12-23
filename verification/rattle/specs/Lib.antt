@@ -1,0 +1,7 @@
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+-- 0 means over the limit. Equality is allowed.
+abbrev pub decision : ℕ → ℕ → ℕ
+decision allowed exposure = cond (ltb allowed exposure) 0 1
