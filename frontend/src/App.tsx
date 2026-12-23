@@ -90,7 +90,7 @@ export default function App({initial}: {initial?: string}) {
   function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!pdf) return;
-    if (pdf.size > 10 * 1024 * 1024) { setError('Choose a PDF smaller than 10 MB.'); return; }
+    if (pdf.size > 4 * 1024 * 1024) { setError('Choose a PDF of 4 MB or less.'); return; }
     void act('upload', async () => select((await api.upload(pdf)).id));
   }
   function download() {

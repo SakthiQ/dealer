@@ -85,7 +85,7 @@ async function request<T>(
   method = "POST",
 ): Promise<T> {
   const r = await fetch(
-    url,
+    "/api" + url,
     body === undefined
       ? { cache: "no-store" }
       : {
@@ -441,6 +441,7 @@ export default function Operations() {
     <>
       <div className="ops top">
         <b>Dealer</b>
+        {import.meta.env.VITE_NEON_AUTH_URL && <a href="/signup">Account</a>}
         {[
           "Issues",
           "Runs",

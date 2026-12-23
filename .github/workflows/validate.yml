@@ -34,8 +34,8 @@ jobs:
           docker compose up -d --build --wait --wait-timeout 180
           base=http://127.0.0.1:8000
           curl -fsS --retry 15 --retry-all-errors --retry-delay 2 -u "reviewer:$REVIEW_PASSWORD" "$base/" >/dev/null
-          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/reviews")" = 401
-          curl -fsS -u "reviewer:$REVIEW_PASSWORD" "$base/operations" | python -c 'import sys,json; assert len(json.load(sys.stdin)["issues"]) == 8'
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/reviews")" = 401
+          curl -fsS -u "reviewer:$REVIEW_PASSWORD" "$base/api/operations" | python -c 'import sys,json; assert len(json.load(sys.stdin)["issues"]) == 8'
           docker compose exec -T worker python -c 'import dealer_engine; from backend.database import initialize_schema; initialize_schema(); assert dealer_engine.ltv_within_limit(75,100,3,4)'
           docker compose exec -T db pg_dump -U dealer -Fc dealer > "$RUNNER_TEMP/dealer.dump"
           docker compose exec -T db createdb -U dealer restored

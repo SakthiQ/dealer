@@ -1,5 +1,7 @@
 # Dealer Agent
 
+[Vercel deployment and routing](docs/VERCEL.md)
+
 [CR-01 Rattle and AnTT verification experiment](verification/rattle/README.md) — proof draft pending Linux validation.
 
 [Start or resume work](docs/CONTINUE.md) | [Operations](docs/OPERATIONS.md) | [Original work register](docs/WORK_REGISTER.md) | [Execution plan](docs/EXECUTION_PLAN.md)
@@ -73,7 +75,7 @@ A failed judgment yields a partial report. An extraction failure stops the run.
 Install Docker Compose and populate .env from .env.example. Use a random alphanumeric
 DB_PASSWORD, a separate REVIEW_PASSWORD and a Gemini API key. Run docker compose up --build.
 Open http://127.0.0.1:8000 and log in as reviewer with REVIEW_PASSWORD.
-The API accepts a synthetic PDF up to 10 MiB and stores the PDF, result and one permanent
+The API accepts a synthetic PDF up to 4 MiB and stores the PDF, result and one permanent
 reviewer note in PostgreSQL. The worker reopens SQLite checkpoints on a named volume. In-flight calls may repeat. The web worker requires the Rust extension built by Docker.
 The container stack has not been run in the development sandbox. Keep the demo on localhost.
 

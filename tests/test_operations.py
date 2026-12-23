@@ -274,3 +274,44 @@ assert worker.process_one()
         row["state"] == "REUSED" and row["stage"] == "extract.G1"
         for row in read_events(tmp_path / key.replace("-", "") / "events.jsonl")
     )
+
+def test_vercel_api_prefix_and_permissions(db_path):
+    from fastapi.testclient import TestClient
+
+    from backend.api import app
+
+    with TestClient(app) as client:
+        assert client.get("/api/operations").status_code == 401
+        client.auth = ("viewer", "observer")
+        issue = client.get("/api/operations").json()["issues"][0]
+        assert client.get(f"/api/issues/{issue['id']}").status_code == 200
+        assert client.get("/api/reviews").status_code == 403
+        assert client.post("/api/issues", json={}).status_code == 403
+        client.auth = ("reviewer", "fixture")
+        response = client.post(
+            "/api/reviews", content=b"%PDF-test", headers={"content-type": "application/pdf"}
+        )
+        assert response.status_code == 202
+        job = response.json()["id"]
+        assert client.get("/api/reviews").json()[0]["id"] == job
+        assert client.get(f"/api/reviews/{job}").json()["status"] == "queued"
+        assert client.get("/reviews").json() == client.get("/api/reviews").json()
+        client.auth = ("viewer", "observer")
+        assert client.get(f"/api/reviews/{job}/events").status_code == 200
+        assert client.get(f"/api/reviews/{job}").status_code == 403
+
+
+def test_upload_limit(db_path):
+    from fastapi.testclient import TestClient
+
+    from backend.api import MAX_PDF_BYTES, app
+
+    largest = b"%PDF-".ljust(MAX_PDF_BYTES, b"0")
+    headers = {"content-type": "application/pdf"}
+    with TestClient(app) as client:
+        client.auth = ("reviewer", "fixture")
+        assert client.post("/api/reviews", content=largest, headers=headers).status_code == 202
+        response = client.post("/api/reviews", content=largest + b"0", headers=headers)
+        assert response.status_code == 413
+        assert response.json()["detail"] == "Choose a PDF of 4 MB or less."
+        assert len(client.get("/api/reviews").json()) == 1

@@ -30,8 +30,8 @@ services:
     build:
       context: .
       dockerfile: deploy/Dockerfile
+      target: worker
     restart: on-failure
-    command: ["python","-m","backend.worker"]
     environment:
       DATABASE_URL: postgresql://dealer:${DB_PASSWORD}@db/dealer
       DEAL_CHECKPOINT_DIR: /app/checkpoints

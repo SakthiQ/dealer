@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import UUID, uuid4
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
@@ -24,12 +24,10 @@ def authenticate(request: Request, credentials: HTTPBasicCredentials = Depends(H
     if credentials.username == "viewer" and os.environ.get("VIEW_PASSWORD"):
         if not secrets.compare_digest(credentials.password.encode(), os.environ["VIEW_PASSWORD"].encode()):
             raise HTTPException(401, headers={"WWW-Authenticate": "Basic"})
-        if (
-            request.method != "GET"
-            or not request.url.path.startswith(("/operations", "/issues/"))
-            and request.url.path != "/"
-            and request.scope.get("route").path != "/reviews/{identifier}/events"
-        ):
+        route = request.scope["route"].path.removeprefix("/api")
+        if request.method != "GET" or route not in {
+            "/", "/operations", "/issues/{number}", "/reviews/{identifier}/events"
+        }:
             raise HTTPException(403)
         return
     secret = os.environ["REVIEW_PASSWORD"]
@@ -50,7 +48,11 @@ async def lifespan(app: FastAPI):
 app = FastAPI(dependencies=[Depends(authenticate)], openapi_url=None, lifespan=lifespan)
 
 
-app.include_router(router)
+# Vercel Functions reject request bodies over 4.5 MB before they reach the app.
+MAX_PDF_BYTES = 4 * 1024 * 1024
+
+routes = APIRouter()
+routes.include_router(router)
 
 FRONTEND_DIST = PROJECT_DIR / "frontend" / "dist"
 app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets", check_dir=False), name="assets")
@@ -64,14 +66,14 @@ def dashboard():
     return FileResponse(page)
 
 
-@app.post("/reviews", status_code=202)
+@routes.post("/reviews", status_code=202)
 async def submit(request: Request):
     if request.headers.get("content-type") != "application/pdf":
         raise HTTPException(415)
     data = bytearray()
     async for segment in request.stream():
-        if len(data) + len(segment) > 10 * 1024 * 1024:
-            raise HTTPException(413)
+        if len(data) + len(segment) > MAX_PDF_BYTES:
+            raise HTTPException(413, "Choose a PDF of 4 MB or less.")
         data.extend(segment)
     if not data.startswith(b"%PDF-"):
         raise HTTPException(422)
@@ -81,14 +83,14 @@ async def submit(request: Request):
     return {"id": identifier}
 
 
-@app.get("/reviews")
+@routes.get("/reviews")
 def history():
     with connect() as db:
         rows = db.execute("SELECT id,created,status FROM reviews ORDER BY created DESC LIMIT 50").fetchall()
     return [{"id": i, "created": created, "status": status} for i, created, status in rows]
 
 
-@app.get("/reviews/{identifier}")
+@routes.get("/reviews/{identifier}")
 def read(identifier: UUID):
     with connect() as db:
         row = db.execute("SELECT status,report,error,note FROM reviews WHERE id=%s", (identifier,)).fetchone()
@@ -97,7 +99,7 @@ def read(identifier: UUID):
     return dict(zip(("status", "report", "error", "note"), row, strict=True))
 
 
-@app.post("/reviews/{identifier}/note")
+@routes.post("/reviews/{identifier}/note")
 async def record_note(identifier: UUID, request: Request):
     if request.headers.get("content-type") != "application/json":
         raise HTTPException(415)
@@ -115,7 +117,7 @@ async def record_note(identifier: UUID, request: Request):
     return {"saved": True}
 
 
-@app.get("/reviews/{identifier}/chunks")
+@routes.get("/reviews/{identifier}/chunks")
 def chunks(identifier: UUID):
     with connect() as db:
         row = db.execute(
@@ -129,7 +131,7 @@ def chunks(identifier: UUID):
         return ingest(path).chunks
 
 
-@app.post("/reviews/{identifier}/correct", status_code=202)
+@routes.post("/reviews/{identifier}/correct", status_code=202)
 def correct(identifier: UUID, correction: Correction):
     child = uuid4()
     with connect() as db:
@@ -144,7 +146,7 @@ def correct(identifier: UUID, correction: Correction):
     return {"id": child}
 
 
-@app.post("/reviews/{identifier}/resume", status_code=202)
+@routes.post("/reviews/{identifier}/resume", status_code=202)
 def resume(identifier: UUID, request: Request):
     if request.headers.get("content-type") != "application/json":
         raise HTTPException(415)
@@ -157,3 +159,8 @@ def resume(identifier: UUID, request: Request):
     if not row:
         raise HTTPException(409)
     return {"id": identifier}
+
+
+# Existing clients and Compose health checks use the original paths.
+app.include_router(routes)
+app.include_router(routes, prefix="/api")

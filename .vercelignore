@@ -1,0 +1,13 @@
+.cache
+.env
+.env.*
+.neon
+.venv
+runs
+**/node_modules
+frontend/dist
+engine/target
+**/__pycache__
+*.sqlite*
+.pytest_cache
+.ruff_cache
