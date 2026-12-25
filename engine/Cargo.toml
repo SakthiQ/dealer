@@ -8,4 +8,4 @@ name = "dealer_engine"
 crate-type = ["cdylib"]
 
 [dependencies]
-pyo3 = { version = "0.27", features = ["extension-module"] }
+pyo3 = { version = "0.30", features = ["extension-module"] }
