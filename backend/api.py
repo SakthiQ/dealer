@@ -16,13 +16,22 @@ from agents.corrections import Correction
 from agents.ingestion import ingest
 from backend.config import PROJECT_DIR
 from backend.database import connect, initialize_schema
+from backend.limits import (
+    check_daily_reviews,
+    check_login_allowed,
+    client_address,
+    record_failed_login,
+)
 from backend.operations import router
 
 
 def authenticate(request: Request, credentials: HTTPBasicCredentials = Depends(HTTPBasic())):
+    client = client_address(request)
+    check_login_allowed(client)
     request.state.editable = credentials.username == "reviewer"
     if credentials.username == "viewer" and os.environ.get("VIEW_PASSWORD"):
         if not secrets.compare_digest(credentials.password.encode(), os.environ["VIEW_PASSWORD"].encode()):
+            record_failed_login(client)
             raise HTTPException(401, headers={"WWW-Authenticate": "Basic"})
         route = request.scope["route"].path.removeprefix("/api")
         if request.method != "GET" or route not in {
@@ -36,6 +45,7 @@ def authenticate(request: Request, credentials: HTTPBasicCredentials = Depends(H
         or credentials.username != "reviewer"
         or not secrets.compare_digest(secret.encode(), credentials.password.encode())
     ):
+        record_failed_login(client)
         raise HTTPException(401, headers={"WWW-Authenticate": "Basic"})
 
 
@@ -79,6 +89,7 @@ async def submit(request: Request):
         raise HTTPException(422)
     identifier = uuid4()
     with connect() as db:
+        check_daily_reviews(db)
         db.execute("INSERT INTO reviews(id,document) VALUES (%s,%s)", (identifier, bytes(data)))
     return {"id": identifier}
 
@@ -135,6 +146,7 @@ def chunks(identifier: UUID):
 def correct(identifier: UUID, correction: Correction):
     child = uuid4()
     with connect() as db:
+        check_daily_reviews(db)
         row = db.execute(
             """INSERT INTO reviews(id,document,parent_id,correction)
               SELECT %s,document,id,%s::jsonb FROM reviews WHERE id=%s AND report IS NOT NULL

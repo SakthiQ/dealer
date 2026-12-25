@@ -44,10 +44,14 @@ def _term_lines(specs: list[TermSpec]) -> str:
     return "\n".join(lines)
 
 
+# Text from a PDF must not be able to close the <document> block and pose as our own prompt.
+_DOCUMENT_TAG = re.compile(r"<(?=\s*/?\s*document\b)", re.I)
+
+
 def _fill(template: str, **values: str) -> str:
-    for k, v in values.items():
-        template = template.replace("{{" + k + "}}", v)
-    return template
+    """Fill every marker in one pass, so inserted text is never treated as a template."""
+    safe = {k: _DOCUMENT_TAG.sub("&lt;", v) for k, v in values.items()}
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: safe.get(m[1], m[0]), template)
 
 
 def _trim_quote(q: str) -> str:

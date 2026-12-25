@@ -75,6 +75,8 @@ def initialize_schema():
             CREATE TABLE IF NOT EXISTS incidents(id integer PRIMARY KEY,review_id text,token text UNIQUE,
                 issue_id integer REFERENCES issues(id),stage text,code text,
                 recorded text DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE IF NOT EXISTS login_failures(client text NOT NULL,failed_at real NOT NULL);
+            CREATE INDEX IF NOT EXISTS login_failure_client ON login_failures(client,failed_at);
             """)
         with db.transaction():
             if not local():

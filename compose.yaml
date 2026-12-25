@@ -21,6 +21,7 @@ services:
       DATABASE_URL: postgresql://dealer:${DB_PASSWORD}@db/dealer
       VIEW_PASSWORD: ${VIEW_PASSWORD:-}
       REVIEW_PASSWORD: ${REVIEW_PASSWORD:?Set REVIEW_PASSWORD}
+      DEAL_DAILY_REVIEWS: ${DEAL_DAILY_REVIEWS:-50}
     depends_on:
       db:
         condition: service_healthy
