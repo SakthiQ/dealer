@@ -30,3 +30,7 @@ CREATE TABLE IF NOT EXISTS incidents (
  id bigserial PRIMARY KEY, review_id uuid REFERENCES reviews(id), token uuid UNIQUE,
  issue_id bigint REFERENCES issues(id), stage text, code text, recorded timestamptz DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS login_failures (
+ client text NOT NULL, failed_at double precision NOT NULL
+);
+CREATE INDEX IF NOT EXISTS login_failure_client ON login_failures(client,failed_at);

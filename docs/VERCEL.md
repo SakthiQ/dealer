@@ -19,6 +19,12 @@ No Vercel URL bindings are needed. The browser calls relative URLs. The API and 
 - The worker count is zero in Singapore (sin1), the same region as the Neon database (aws-ap-southeast-1). Set the project function region to Singapore too. Approve running costs before changing the count to one. Until then submitted jobs stay queued. Container-local checkpoints do not survive replacement. Reviews, events and reports persist in PostgreSQL.
 - Ensure deploy/init.sql and policies are included in the Python deployment. Keep credentials and review artifacts out of the repository. Do not use a production database for development smoke checks.
 
+## Limits
+
+- Ten failed sign-ins from one address within 15 minutes block that address, including correct passwords, until the oldest failures expire. IPv6 callers are counted per /64.
+- Uploads and corrections together are limited to 50 in any 24 hours. Set DEAL_DAILY_REVIEWS to change this. Retrying or resuming an existing review is not counted.
+- vercel.json sends the security headers. The content security policy allows connections to this site and Neon Auth only. Add any new outside service to connect-src.
+
 ## Validation
 
 Install the root and frontend npm dependencies using npm ci and npm --prefix frontend ci. Run npm run build and vercel dev --local with a disposable database and local reviewer password. For standalone Vite, DEAL_DEV_API_ORIGIN overrides the development proxy target. Vercel handles /api/* routing itself.
