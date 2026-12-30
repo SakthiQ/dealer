@@ -5,7 +5,7 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM python:3.14-bookworm AS builder
+FROM python:3.15-bookworm AS builder
 RUN pip install --no-cache-dir maturin==1.17.0 uv==0.11.19
 COPY --from=rust:bookworm /usr/local/cargo /usr/local/cargo
 COPY --from=rust:bookworm /usr/local/rustup /usr/local/rustup
@@ -15,7 +15,7 @@ COPY engine engine
 RUN maturin build --locked --release --manifest-path engine/Cargo.toml -i python -o /wheels
 COPY pyproject.toml uv.lock deploy/operations-requirements.txt ./
 RUN uv sync --frozen --no-install-project --no-dev && uv pip install /wheels/*.whl -r operations-requirements.txt
-FROM python:3.14-slim-bookworm AS runtime
+FROM python:3.15-slim-bookworm AS runtime
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY backend backend
